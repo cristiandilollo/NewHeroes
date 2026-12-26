@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101827">
+  <title>WalkHero 3D</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css?v=31">
+</head>
+<body class="start-mode">
+  <div class="card start-screen" id="start">
+    <div class="start-header">
+      <div class="brand-mark">✦</div>
+      <div class="brand-copy"><strong>WALKHERO <b>3D</b></strong><small>CRÓNICAS DEL PRIMER PORTAL</small></div>
+      <div class="campaign-pill">21 MUNDOS</div>
+    </div>
+    <section class="start-copy">
+      <span class="start-kicker">TU LEYENDA COMIENZA AQUÍ</span>
+      <h2>EL PORTAL<br><em>TE ESTÁ LLAMANDO</em></h2>
+      <p>Elegí a tu personaje. Explorá mundos extraordinarios.<br>Una aventura animada llena de sorpresas.</p>
+    </section>
+    <section class="hero-picker" aria-label="Selección de personaje">
+      <div class="picker-heading"><span>ELEGÍ A TU PERSONAJE</span><small>PREVISUALIZACIÓN 3D</small></div>
+      <div class="picks">
+        <button class="pick" id="hero0" aria-label="Elegir ratón clásico"><span class="pick-symbol blue">◉</span><strong>RATÓN CLÁSICO</strong><small>Aventura de cine mudo · 1928</small><span class="pick-state">SELECCIONAR</span></button>
+        <button class="pick" id="hero1" aria-label="Elegir osito de la miel"><span class="pick-symbol amber">🍯</span><strong>OSITO DE LA MIEL</strong><small>Un clásico literario · 1926</small><span class="pick-state">SELECCIONAR</span></button>
+      </div>
+    </section>
+    <div class="start-launch">
+      <button id="playButton" disabled><span>ENTRAR AL PORTAL</span><b>➜</b></button>
+      <p id="loadText" role="status" aria-live="polite">Conectando con el mundo mágico…</p>
+    </div>
+    <div class="start-footer"><span>21 NIVELES</span><i>✦</i><span>UN SOLO DESTINO</span><i>✦</i><span>UNA AVENTURA ÉPICA</span></div>
+  </div>
+  <div class="card" id="menu" hidden><h2>Pausa</h2><button id="resume">Continuar</button><button id="swapHero">Personaje</button><button id="resetLevel">Reiniciar nivel</button><button id="resetGame">Reiniciar juego</button></div>
+  <main class="app">
+    <header>
+      <div><span class="eyebrow">TU AVENTURA</span><h1>WalkHero <b>3D</b></h1></div>
+      <div class="level">NIVEL <strong id="level">1</strong></div>
+    </header>
+    <section class="scene-wrap">
+      <div id="scene" aria-label="Escenario 3D de WalkHero"></div>
+      <div class="hud">
+        <div hidden><small>PRÓXIMO NIVEL</small><strong id="toNext">0 / 500 m</strong></div>
+        <div hidden><strong id="distance">0 m</strong></div>
+        <div><small>MONEDAS</small><strong id="coins">0</strong></div>
+        <div><small>XP</small><strong id="xp">0</strong></div>
+        <div><small>PODER</small><strong id="spellPower">x1.00</strong></div>
+      </div>
+      <button class="mute" id="muteButton" aria-label="Sonido">🔊</button>
+      <button class="mute menu-btn" id="menuButton" aria-label="Menú y pausa">⏸</button>
+      <div class="lives" id="lives"></div>
+      <div class="banner" id="banner" hidden></div>
+      <div class="status" id="status">Modo juego · explorá el sendero</div>
+    </section>
+    <section class="controls">
+      <div class="play-row">
+        <div class="stick-area" id="stickArea" aria-label="Joystick táctil"><div class="stick" id="stick"></div></div>
+        <div class="rounds"><button class="jump spell" id="spellButton">HECHIZO</button><button class="jump" id="jumpButton">SALTAR</button></div>
+      </div>
+      <p class="hint" id="hint">Trotás solo. Joystick o flechas para doblar y cambiar el ritmo.</p>
+    </section>
+    <section class="stats">
+      <div><span>Recorrido acumulado</span><strong id="totalDistance">0 m</strong></div>
+      <div><span>Experiencia</span><strong id="totalXp">0 XP</strong></div>
+      <div><span>Monedas totales</span><strong id="totalCoins">0</strong></div>
+    </section>
+  </main>
+
+  <div class="card final-card" id="finalCard" hidden><h2>¡Aventura completada!</h2><p>Derrotaste al Gran Mago del Vacío.</p><div class="final-stats"><div><small>TIEMPO TOTAL</small><strong id="finalTime">00:00:00</strong></div><div><small>MONEDAS GANADAS</small><strong id="finalCoins">0</strong></div><div><small>MONEDAS ACUMULADAS</small><strong id="finalAllCoins">0</strong></div></div><p id="finalRecord" class="record-note">Registro guardado</p><button id="finalReplay">JUGAR OTRA VEZ</button></div>
+  <div class="card" id="card" hidden><h2 id="cardDone"></h2><p id="cardNext"></p><button id="cardButton">Continuar</button></div>
+  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+  <script type="module" src="app.js?v=31"></script>
+<script>
+  window.addEventListener('error', (event) => {
+    const b=document.getElementById('playButton'), t=document.getElementById('loadText');
+    if(b && b.disabled && t) t.textContent='Error al iniciar el juego: '+(event.message||'falló un componente 3D')+'.';
+  });
+  window.addEventListener('unhandledrejection', (event) => {
+    const b=document.getElementById('playButton'), t=document.getElementById('loadText');
+    if(b && b.disabled && t) t.textContent='Error de carga: '+(event.reason?.message||'componente 3D no disponible');
+  });
+</script>
+  <script>
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('./sw.js').catch(()=>{});
+    }
+  </script>
+<script>setTimeout(()=>{if(document.getElementById('playButton').disabled)document.getElementById('loadText').textContent='La conexión con el motor 3D sigue pendiente. Probando servidores alternativos…'},45000)</script>
+</body>
+</html>
