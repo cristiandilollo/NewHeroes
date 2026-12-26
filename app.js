@@ -18,26 +18,37 @@ function el(c,x,y,rx,ry,fill,line=2,rot=0){c.beginPath();c.ellipse(x,y,rx,ry,rot
 function path(c,d,color,w){c.lineCap='round';c.lineJoin='round';c.strokeStyle=color;c.lineWidth=w;c.stroke(new Path2D(d))}
 function shape(c,d,fill){const p=new Path2D(d);c.fillStyle=fill;c.fill(p);c.lineWidth=2;c.strokeStyle=INK;c.stroke(p)}
 function scarf(c,color){shape(c,'M-10 0Q0 6 10 0L11 4Q0 11 -11 4Z',color);shape(c,'M5 6L12 17L5 16L2 8Z',color)}
+const blink=()=>frame%3200>3060;
+function ball(c,x,y,r,light,dark){const g=c.createRadialGradient(x-r*.4,y-r*.5,r*.1,x,y,r*1.25);g.addColorStop(0,light);g.addColorStop(1,dark);return g}
+function eye(c,x,y,rx,ry){if(blink()){path(c,`M${x-rx} ${y}q${rx} 2 ${rx*2} 0`,INK,1.3);return}el(c,x,y,rx,ry,INK,0);el(c,x-rx*.3,y-ry*.4,rx*.3,ry*.22,'#fff',0)}
 // Mickey clásico de 1928: blanco y negro, sin guantes
-function mickeyArt(c,step,face){c.save();c.scale(face,1);
-path(c,'M-7 14Q-24 18 -20 2Q-18 -4 -25 -6',INK,2);
-path(c,`M-4 16L${-5-step} 25M4 16L${5+step} 25`,INK,3.5);el(c,-6-step,27,8,4.5,'#77736d');el(c,7+step,27,8,4.5,'#77736d');
-el(c,0,9,9,11,INK);shape(c,'M-9 9H9L10 19H2L0 15L-2 19H-10Z','#a9a59d');el(c,-3,12,1.3,2,'#fff',0);el(c,4,12,1.3,2,'#fff',0);
-path(c,`M-7 5Q-15 9 ${-13+step} 15M7 5Q15 8 ${14-step} 13`,INK,3);el(c,-13+step,16,2.8,2.8,INK,0);el(c,14-step,14,2.8,2.8,INK,0);
-el(c,-13,-28,9,9,INK);el(c,10,-30,9,9,INK);el(c,0,-13,15,14,INK);
-shape(c,'M-8 -15C-9 -27 1 -25 3 -19C6 -26 14 -24 12 -15Q23 -12 19 -7Q14 -4 10 -5Q5 4 -4 -2Q-10 -7 -8 -15Z','#f4f0e6');
-el(c,1,-15,2,4.3,INK,0);el(c,8,-15,2,4.3,INK,0);el(c,19,-11,4,3,INK,0);path(c,'M0 -6Q7 1 14 -7',INK,1.6);
-scarf(c,'#5aa9d6');c.restore()}
+function mickeyArt(c,step,face,back){c.save();c.scale(face,1);const B=(x,y,r)=>ball(c,x,y,r,'#57514d','#151312');
+path(c,'M-7 14C-20 22 -27 8 -18 4S-20 -10 -27 -5',INK,1.8);
+path(c,`M-4 16Q${-6-step} 20 ${-5-step} 25M4 16Q${6+step} 20 ${5+step} 25`,INK,3.6);
+for(const x of[-6-step,8+step]){el(c,x,27,8.5,5,ball(c,x,27,8,'#b9b4aa','#5c5853'));path(c,`M${x-4} 25q4 -2 8 0`,'#ffffff88',1)}
+el(c,0,9,9,11,B(0,9,11));shape(c,'M-9 9Q0 12 9 9L11 19Q6 21 2 19L0 15L-2 19Q-6 21 -11 19Z',ball(c,0,13,13,'#d8d4cb','#85817a'));
+if(!back){el(c,-3.5,12,1.4,2.2,'#fffdf6',1);el(c,4,12,1.4,2.2,'#fffdf6',1)}
+path(c,`M-7 4Q-15 8 ${-13+step} 15M7 4Q16 7 ${14-step} 13`,INK,3);
+for(const[x,y]of[[-13+step,16.5],[14-step,14.5]]){el(c,x,y,3,3,INK,0);path(c,`M${x-2} ${y+1}l-1 3M${x} ${y+2}v3M${x+2} ${y+1}l1 3`,INK,1.4)}
+el(c,-13,-28,9.5,9.5,B(-13,-28,9));el(c,10,-30,9.5,9.5,B(10,-30,9));el(c,0,-13,15,14,B(0,-13,15));
+if(!back){shape(c,'M-8 -15C-10 -27 1 -26 3 -19C6 -27 15 -24 13 -15Q23 -13 20 -8Q15 -4 10 -5Q5 5 -4 -1Q-10 -7 -8 -15Z',ball(c,3,-12,18,'#fffdf7','#d5cfc2'));
+eye(c,1,-15,2.1,4.6);eye(c,8.5,-15,2.1,4.6);el(c,19.5,-11.5,4.2,3.2,B(19,-11,4),0);el(c,18.5,-12.8,1.4,.8,'#fff',0);
+path(c,'M-1 -7Q7 3 15 -7',INK,1.6);path(c,'M-2 -9l3 3',INK,1);shape(c,'M4 -3Q8 2 11 -3Q8 -2 4 -3Z','#8a857f')}
+scarf(c,'#5aa9d6');if(back)shape(c,'M-10 0H10L0 13Z','#5aa9d6');c.restore()}
 // Pooh según el libro de 1926: oso de peluche, sin remera
-function poohArt(c,step,face){c.save();c.scale(face,1);const F='#d9a54e';
-el(c,-6-step,24,6,7,F);el(c,7+step,24,6,7,F);el(c,0,11,13,15,F);
-el(c,-12+step*.5,9,4.5,10,F,2,.35);el(c,12-step*.5,9,4.5,10,F,2,-.35);
-el(c,-9,-23,5,6,F,2,-.4);el(c,8,-24,5,6,F,2,.4);el(c,0,-11,13,13,F);el(c,8,-8,9,6.5,F);
-el(c,15,-10,3,2.4,INK,0);el(c,0,-15,1.7,2,INK,0);el(c,8,-16,1.7,2,INK,0);path(c,'M7 -4Q11 -2 14 -5',INK,1.4);path(c,'M-3 -20l5 -1M7 -21l4 1',INK,1.1);
-path(c,'M0 14v7',"#a8782f",1);scarf(c,'#3f7a54');c.restore()}
+function poohArt(c,step,face,back){c.save();c.scale(face,1);
+const F=(x,y,r)=>ball(c,x,y,r,'#f6d288','#bd8434'),part=(x,y,rx,ry,rot=0)=>el(c,x,y,rx,ry,F(x,y,Math.max(rx,ry)),1.6,rot);
+part(-6-step,24,6,7.5);part(7+step,24,6,7.5);part(0,11,13,15.5);part(-12+step*.5,9,4.5,11,.35);part(12-step*.5,9,4.5,11,-.35);
+part(-9,-23,5,6,-.4);part(8,-24,5,6,.4);part(0,-11,13.5,13);
+if(!back){el(c,-9,-23,2.3,3,'#a97434',0,-.4);el(c,8,-24,2.3,3,'#a97434',0,.4);part(8,-8,9.5,6.8);
+el(c,15.5,-10.5,3.2,2.5,INK,0);el(c,14.6,-11.5,1,.6,'#fff',0);eye(c,0,-15,1.8,2.2);eye(c,8,-16,1.8,2.2);
+path(c,'M15 -8v3Q11 -1 6 -4',INK,1.3);path(c,'M-3 -20q3 -2 6 -1M7 -21q2 -1 4 1',INK,1);path(c,'M0 5Q3 14 0 24',"#9c6c28",.9)}
+else{el(c,0,19,4,3.5,F(0,19,4),1.4);path(c,'M0 -22v18M0 4v12',"#9c6c28",.9)}
+for(let i=0;i<26;i++){const x=(i*37)%21-10,y=(i*53)%27-2;path(c,`M${x} ${y}l1 1.6`,'#8d5f2066',.7)}
+scarf(c,'#3f7a54');c.restore()}
 function shadow(x,y,rx){ctx.fillStyle='#14281c44';ctx.beginPath();ctx.ellipse(x,y,rx,rx*.35,0,0,Math.PI*2);ctx.fill()}
 let face=1;const pal={x:425,y:505,face:1,moving:false};
-function actor(art,x,y,f,moving){shadow(x,y+30,17);ctx.save();ctx.translate(x,y+(moving?-Math.abs(Math.sin(frame/90))*3:Math.sin(frame/450)));art(ctx,moving?Math.sin(frame/90)*4:0,f);ctx.restore()}
+function actor(art,x,y,f,moving){shadow(x,y+30,17);ctx.save();ctx.translate(x,y+(moving?-Math.abs(Math.sin(frame/90))*3:Math.sin(frame/450)));art(ctx,moving?Math.sin(frame/90)*4:0,f,player.dir==='up');ctx.restore()}
 const lake={x:1370,y:150,rx:250,ry:150};
 const inLake=(x,y,m)=>((x-lake.x)/(lake.rx+m))**2+((y-lake.y)/(lake.ry+m))**2<1;
 const trail='M80 520C300 520 350 700 590 650C850 590 790 370 1060 420C1290 460 1330 760 1580 740';
