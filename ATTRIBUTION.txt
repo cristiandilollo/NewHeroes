@@ -1,3 +1,5 @@
-Archmage by vinish.dev — https://vinish.dev/free-3d-models/
-Licensed under Creative Commons Attribution 4.0 (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/
-The supplied GLB has material parameter adjustments; original mesh, UVs, skinning and animation clips are retained.
+WalkHero: Escape hacia la libertad — v1.22
+
+Personajes representados: Mickey Mouse basado exclusivamente en la versión de Steamboat Willie (1928), y Winnie-the-Pooh basado en el personaje literario publicado en 1926 y las ilustraciones originales de E. H. Shepard. Esta versión evita elementos de adaptaciones posteriores (por ejemplo, vestuario rojo de Pooh o diseños modernos de Mickey).
+
+La disponibilidad en dominio público depende del territorio y de la versión concreta. No se incluyen logotipos oficiales ni recursos gráficos de Disney.

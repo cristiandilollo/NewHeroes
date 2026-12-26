@@ -1,4 +1,4 @@
-# WalkHero 3D — versión 1.18
+# Mickey & Pooh: Escape hacia la libertad — versión 1.18
 
 ## Nuevo en 1.9
 - Dos personajes para elegir (hechicero y mago) y enemigos con aspecto más adolescente.
@@ -186,10 +186,24 @@ Si la app ya estaba agregada a la pantalla de inicio, cerrala completamente y vo
 - Caché renovada: `walkhero-v30`.
 
 
-## v1.21 — nueva dirección artística de cuento animado
+## v1.22 — nueva dirección artística de cuento animado
 - Se reemplazan los dos protagonistas de fantasía por dos diseños 3D caricaturescos originales: ratón monocromo inspirado en el corto Steamboat Willie (1928) y osito literario amante de la miel inspirado en las ilustraciones originales de 1926.
 - Se construyen localmente con geometrías suaves de alta segmentación y materiales toon; no se carga el antiguo hechicero GLB.
 - Se conservan la selección, las animaciones articuladas, controles, combate, niveles y progresión.
 - Se renueva la portada y el selector para una identidad de cuento animado.
 - Caché renovada a `walkhero-v31`.
 - Los diseños evitan elementos visuales de adaptaciones posteriores; cada versión y elemento concreto debe revisarse antes de publicar comercialmente.
+
+
+## v1.22 — Escape hacia la libertad
+- Nueva identidad urbana cálida inspirada en el estilo ilustrado de la referencia.
+- Personajes reconstruidos como Mickey de Steamboat Willie (1928) y Pooh literario de 1926, sin elementos de adaptaciones posteriores.
+- Recorrido reorientado como una escapada desde Pompeya hacia la libertad.
+
+
+## v1.23 — Aventura Patagónica
+- La campaña deja atrás el recorrido urbano anterior y se convierte en un viaje por el sur argentino, desde Buenos Aires hasta Ushuaia.
+- Los 21 tramos recorren La Pampa, Neuquén, San Martín de los Andes, la Ruta de los Siete Lagos, Villa La Angostura, Bariloche, El Bolsón, Esquel, Los Alerces, El Calafate, el glaciar Perito Moreno, El Chaltén, Fitz Roy, Los Glaciares, Tierra del Fuego y el canal Beagle.
+- Se reemplazan las paletas urbanas/medievales por tonos de lagos, bosques andinos, estepa, montañas y hielo.
+- Los encuentros de jefe pasan a representar guardianes y desafíos inspirados en la geografía patagónica.
+- Se conserva el sistema de juego y progresión de 21 niveles.

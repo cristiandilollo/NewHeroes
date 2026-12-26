@@ -99,3 +99,38 @@ body.start-mode .scene-wrap::after{background:linear-gradient(180deg,rgba(3,7,20
 #start .campaign-pill{background:#fff4d9;color:#76502b;border-color:#f4d18a}
 #start .start-copy h2{ text-shadow:0 3px 16px #39210a88,0 0 28px #ffe7a044}
 #start #playButton{border-radius:999px;background:linear-gradient(100deg,#f4a93b,#ffe18c 48%,#f3ad43);border-color:#fff4cf;color:#56300d}
+
+
+/* v1.22 — identidad visual de aventura urbana ilustrada */
+:root{--escape-ink:#263a43;--escape-cream:#fff0c9;--escape-sky:#91c9d5;--escape-brick:#b96f55;--escape-road:#55595a}
+body{background:#17343b;color:#283d43;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.app header{background:#f5e4bb;color:#34474b;border:3px solid #fff0ca;border-radius:18px;box-shadow:0 5px 0 #a77b55}
+.app header h1{color:#34474b;letter-spacing:.3px}.app header .eyebrow{color:#8a6246}
+.level{background:#2f6264;color:#fff0c9;border:2px solid #f5d89d;border-radius:8px}
+.scene-wrap{border:5px solid #ffe7ad;border-radius:22px;background:#8ecbd8;box-shadow:0 7px 0 #9a704f;overflow:hidden}
+.scene-wrap::after{background:linear-gradient(180deg,#ffffff08 0%,transparent 65%,#34444b30 100%)}
+.hud>div,.status,.lives{background:#fff1d7eF;color:#35474a;border:2px solid #d6b77f;border-radius:8px;box-shadow:0 2px 0 #815c43}
+.hud small{color:#8b6247}.hud strong{color:#294f56}
+.controls,.stats{background:#f5e4bb;border:2px solid #e5c98f;border-radius:16px;color:#34474b}
+.hint,.stats span{color:#755c47}
+.jump{background:#2e6668;border:2px solid #ffe3a1;color:#fff1cb;border-radius:12px;box-shadow:0 4px 0 #193f42}
+.jump.spell{color:#fff1cb;border-color:#f4ce80}
+.stick{background:radial-gradient(circle at 35% 30%,#d9e5d7,#547c79)}.stick-area{background:#284e4ccc;border-color:#d9bd82}
+.card{background:#fff0d1;color:#34474b;border:4px solid #e8c98e;border-radius:20px;box-shadow:0 12px 35px #14282c88}
+.card h2{color:#345d60}.card button{background:#2e6668;color:#fff0c9;border:2px solid #e7c68a;border-radius:10px}
+#start.start-screen{background:linear-gradient(180deg,#5c9eac22,#17343b22 70%,#17343b55)}
+body.start-mode .scene-wrap{border:0;border-radius:0;box-shadow:none}
+body.start-mode .scene-wrap::after{background:linear-gradient(180deg,#17343b45 0%,transparent 42%,#17343b70 100%)}
+.brand-mark{background:#fff0c9;color:#315b60;border:2px solid #f9e7bb;box-shadow:none}
+.brand-copy{color:#fff0c9;text-shadow:0 2px 5px #24434a}.brand-copy small{color:#fff0c9}
+.campaign-pill{background:#fff0c9;color:#315b60;border:2px solid #e7c58a}
+.start-kicker{color:#fff0c9;text-shadow:0 2px 4px #24434a}
+.start-copy h2{color:#fff6df;text-shadow:0 3px 7px #23434a}.start-copy h2 em{color:#ffe39b}
+.start-copy p{color:#fff6df;text-shadow:0 2px 5px #23434a}
+#start .picks .pick{background:linear-gradient(145deg,#fff2d9f5,#e9d0a8f5);border:2px solid #fff1cf;border-radius:18px;color:#4b3a2d;box-shadow:0 7px 0 #87634466}
+#start .picks .pick strong{color:#4b3a2d}#start .picks .pick small{color:#806044}
+#start .picks .pick.on{background:linear-gradient(145deg,#fff5d8,#f7d28a);border-color:#fff9e8;box-shadow:0 0 0 2px #e4b76b,0 7px 0 #87634466}
+#start .pick-symbol{background:#e9f0e7;border:1px solid #d6c08f;color:#456d70}
+#start #playButton{background:linear-gradient(100deg,#f0bd68,#ffe6a8 48%,#e8b45d);border:2px solid #fff1ce;color:#4b3a2d;border-radius:14px;box-shadow:0 6px 0 #8c6548}
+.start-footer{color:#fff0c9;text-shadow:0 2px 5px #24434a}
+@media(max-width:520px){.scene-wrap{border-width:3px;border-radius:14px}}

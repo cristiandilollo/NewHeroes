@@ -1,4 +1,4 @@
-// WalkHero 3D v1.20 — diagnóstico y carga robusta del protagonista GLB.
+// WalkHero: Escape hacia la libertad v1.22 — diagnóstico y carga robusta del protagonista GLB.
 // Carga resiliente de Three.js: si un CDN no responde, prueba proveedores alternativos.
 async function loadThree(){
  const sources=[
@@ -710,7 +710,7 @@ const foes=[];for(let i=0;i<9;i++){const g=new THREE.Group();for(let t=0;t<21;t+
 const potion=new THREE.Group();{const red=mat(0xff2d55),glass=mat(0xdffaff),cork=mat(0x9a5a2e);for(const [geo,m,y] of [[new THREE.SphereGeometry(.27,16,12),red,0],[new THREE.CylinderGeometry(.09,.09,.22),glass,.33],[new THREE.CylinderGeometry(.11,.11,.09),cork,.48]]){const o=new THREE.Mesh(geo,m);o.position.y=y;potion.add(o);}outline(potion,.035);}potion.visible=false;scene.add(potion);
 const spells=[],spellGeo=new THREE.SphereGeometry(.17,24,16),spellMat=new THREE.MeshBasicMaterial({color:0x7ff9ff});
 const hostileSpells=[],hostileGeo=new THREE.SphereGeometry(.19,16,12),hostileMat=new THREE.MeshBasicMaterial({color:0xff2bd6});let darkWizardHits=0,lastDarkWizardHit=0;
-const bossNames=['Guardián del Primer Portal','Reina del Pantano','Titán de Escarcha','Dragón Carmesí','Centinela del Bosque Élfico','Archimago Umbrío','Rey de los Duendes','Galletón Supremo','Señor de las Brasas','Madre de las Zarzas','Maestro del Reloj','Bibliotecario de Tinta','Mantarraya de las Nubes','Maestro de Ceremonias','Escorpión de Ámbar','Coloso Mecánico','Oráculo Coralino','Capitán del Vendaval','Doble del Espejo','Astrónomo Estelar','EL GRAN MAGO DEL VACÍO'];
+const bossNames=['El Inspector del Andén','El Viento de la Estepa','El Guardián del Limay','El Cóndor de la Montaña','El Guardabosques de los Lagos','El Zorro del Bosque','El Puma del Camino','El Gigante del Nahuel Huapi','El Guardián del Catedral','El Troll del Bosque','El Centinela de la Cordillera','El Espíritu de los Alerces','El Guardián del Hielo','El Coloso del Glaciar','El Cóndor del Fitz Roy','El Gigante de la Cumbre','El Viento Blanco','El Guardián de los Glaciares','El Lobo del Fin del Mundo','El Guardián del Beagle','EL ÚLTIMO GUARDIÁN'];
 const boss=new THREE.Group();for(let t=0;t<21;t++){const b=new THREE.Group();boss.add(b);}
 function build(t){if(boss.children[t].children.length)return;foes.forEach((f,i)=>f.children[t].add(t===0?makeAcademyCreature(i%3):makeFoe(t)));const b=boss.children[t];if(t===20){const model=makeFinalBoss();b.add(model);return;}const model=t===0?makeAcademyGuardian():makeFoe(t);if(t===0){b.add(model);return;}const crown=new THREE.Mesh(new THREE.CylinderGeometry(.24,.18,.18,6,1,true),new THREE.MeshBasicMaterial({color:0xffd21f,side:THREE.DoubleSide}));crown.position.set(0,[1.65,1.75,1.75,1.95,1.95,2.15,1.65,1.85,1.9,2.2][t]||2,0);b.add(model,crown);}boss.scale.setScalar(1.3);boss.visible=false;scene.add(boss);
 const finalMinions=[];for(let i=0;i<3;i++){const m=makeFlyingWizard();m.visible=false;scene.add(m);finalMinions.push({m,phase:i*2.1,shotAt:0});}
@@ -985,70 +985,74 @@ scene.add(hero);
 const heroParts=[],locks=[];
 function makeHero(kind){
  const g=new THREE.Group(),arms=[],legs=[],cape=new THREE.Group();
- const toon=(c)=>new THREE.MeshToonMaterial({color:c,gradientMap:ramp});
- const black=toon(0x171717),ivory=toon(0xf4f0df),white=toon(0xffffff),shoe=toon(0x252525),gold=toon(0xc58b35),honey=toon(0xe9a51b),bear=toon(0xb8793f),bearLight=toon(0xd99a5c),shirt=toon(0x8c6337),potMat=toon(0x9a6331),pink=toon(0xd98779);
- const add=(parent,geo,material,x,y,z,scale)=>{const o=new THREE.Mesh(geo,material);o.position.set(x,y,z);if(scale)o.scale.set(...scale);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;};
- const S=(r)=>new THREE.SphereGeometry(r,40,32);
- const tube=(parent,pts,r,material)=>{const curve=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p)));const o=new THREE.Mesh(new THREE.TubeGeometry(curve,28,r,10,false),material);o.castShadow=true;parent.add(o);return o;};
- const limbMat=kind===0?black:bear;
- // Silueta compacta, cabeza grande y extremidades articuladas para una lectura clara desde cámara.
+ const toon=c=>new THREE.MeshToonMaterial({color:c,gradientMap:ramp});
+ const ink=toon(0x171717),face=toon(0xfff4df),white=toon(0xffffff),shoe=toon(0x242424),shorts=toon(0x777777),button=toon(0xf5f0df),honey=toon(0xd79a32),bear=toon(0xc58b45),bearLight=toon(0xe2b96f),muzzle=toon(0xf0d49b),pot=toon(0x9b5b32),potRim=toon(0xead5a8);
+ const add=(parent,geo,material,x,y,z,scale,rot)=>{const o=new THREE.Mesh(geo,material);o.position.set(x,y,z);if(scale)o.scale.set(...scale);if(rot)o.rotation.set(...rot);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;};
+ const S=(r)=>new THREE.SphereGeometry(r,28,20),B=(x,y,z)=>new THREE.BoxGeometry(x,y,z),C=(r,h,n=16)=>new THREE.CylinderGeometry(r,r,h,n);
  if(kind===0){
-  // Ratón de cine mudo: paleta monocroma y silueta de 1928, sin elementos de diseños posteriores.
-  add(g,S(.29),black,0,1.02,0,[.78,1.05,.65]);
-  add(g,S(.34),ivory,0,1.59,.025,[.94,1.02,.78]);
-  for(const side of [-1,1])add(g,S(.205),black,side*.285,1.88,-.015,[1,1,.48]);
-  // Rostro claro, ojos ovalados, nariz redonda y sonrisa expresiva.
-  add(g,S(.255),ivory,0,1.56,.16,[.91,.82,.48]);
+  // Mickey Mouse — silueta monocroma de Steamboat Willie (1928): orejas redondas, ojos tipo pie-cut, pantalón corto y guantes.
+  add(g,S(.30),ink,0,1.02,0,[.82,1.02,.72]);
+  add(g,S(.36),ink,0,1.59,0,[1,.98,.78]);
+  for(const side of [-1,1])add(g,S(.205),ink,side*.30,1.88,-.035,[1,1,.48]);
+  add(g,S(.265),face,0,1.56,.18,[.95,.83,.55]);
+  // Ojos ovalados con pupilas pequeñas y cejas simples, como en la animación muda.
   for(const side of [-1,1]){
-   add(g,S(.052),white,side*.083,1.66,.365,[.78,1.25,.38]);
-   add(g,S(.025),black,side*.083,1.655,.389,[.8,1.1,.5]);
-   add(g,S(.035),ivory,side*.19,1.48,.31,[1.15,.7,.55]);
+   add(g,S(.061),white,side*.09,1.68,.405,[.72,1.3,.38]);
+   add(g,S(.027),ink,side*.09,1.665,.432,[.9,1.1,.42]);
   }
-  add(g,S(.055),black,0,1.56,.39,[1.15,.72,.7]);
-  tube(g,[[-.13,1.43,.35],[-.07,1.385,.39],[0,1.375,.4],[.07,1.385,.39],[.13,1.43,.35]],.012,black);
-  // Pantalón corto sencillo y dos botones claros.
-  add(g,S(.245),black,0,.78,.005,[1.12,.63,.85]);
-  for(const side of [-1,1])add(g,S(.035),ivory,side*.09,.81,.205);
+  add(g,S(.058),ink,0,1.535,.435,[1.2,.78,.75]);
+  // Sonrisa negra dibujada sobre el hocico claro.
+  const smilePts=[[-.145,1.435,.385],[-.09,1.395,.414],[0,1.385,.423],[.09,1.395,.414],[.145,1.435,.385]];
+  const smileCurve=new THREE.CatmullRomCurve3(smilePts.map(v=>new THREE.Vector3(...v)));
+  add(g,new THREE.TubeGeometry(smileCurve,20,.012,8,false),ink,0,0,0);
+  // Pantalón corto gris de cine mudo y dos botones blancos.
+  add(g,S(.255),ink,0,.78,0,[1.12,.62,.88]);
+  add(g,B(.42,.22,.34),shorts,0,.78,.015,[1,1,1]);
+  for(const side of [-1,1])add(g,S(.034),button,side*.095,.83,.19,[1,1,.5]);
  }else{
-  // Osito literario original: pelaje miel, camisa sencilla y tarro de miel; sin la camiseta roja de adaptaciones posteriores.
-  add(g,S(.31),bear,0,1.0,0,[.94,1.05,.78]);
-  add(g,S(.34),bear,0,1.55,.015,[1.02,1.02,.86]);
+  // Winnie-the-Pooh — versión literaria de 1926 según el concepto original de E. H. Shepard: oso dorado, cuerpo esbelto, sin camiseta roja.
+  add(g,S(.30),bear,0,.99,0,[.88,1.16,.78]);
+  add(g,S(.32),bear,0,1.55,.015,[.94,1.02,.82]);
   for(const side of [-1,1]){
-   add(g,S(.095),bear,side*.255,1.79,-.015,[1,.9,.72]);
-   add(g,S(.045),pink,side*.255,1.79,.045,[1,.9,.5]);
+   add(g,S(.085),bear,side*.245,1.79,-.015,[1,.95,.7]);
+   add(g,S(.043),bearLight,side*.245,1.79,.035,[1,.9,.5]);
   }
-  add(g,S(.24),bearLight,0,1.49,.19,[1.03,.72,.65]);
-  add(g,S(.105),bearLight,0,1.47,.31,[1.25,.78,.55]);
-  add(g,S(.035),black,-.09,1.64,.32,[.8,1.2,.5]);add(g,S(.035),black,.09,1.64,.32,[.8,1.2,.5]);
-  add(g,S(.04),black,0,1.49,.38,[1.1,.72,.55]);
-  tube(g,[[-.09,1.405,.35],[-.045,1.38,.38],[0,1.375,.385],[.045,1.38,.38],[.09,1.405,.35]],.009,shirt);
-  add(g,S(.285),shirt,0,.92,.005,[1.02,.62,.82]);
-  // Tarrito de miel visible como accesorio, sujeto a una mano.
-  const jar=new THREE.Group();jar.position.set(-.46,.93,.12);g.add(jar);
-  add(jar,new THREE.CylinderGeometry(.105,.12,.2,32),potMat,0,0,0);
-  add(jar,new THREE.CylinderGeometry(.12,.12,.035,32),gold,0,.115,0);
-  add(jar,S(.075),honey,0,.145,.005,[1,.42,1]);
-  add(jar,new THREE.BoxGeometry(.11,.045,.012),ivory,0,.005,.12);
+  // Hocico alargado y claro, nariz pequeña y ojos negros.
+  add(g,S(.205),muzzle,0,1.48,.225,[1.05,.7,.85]);
+  add(g,S(.034),ink,0,1.52,.39,[1.2,.72,.62]);
+  for(const side of [-1,1])add(g,S(.027),ink,side*.105,1.65,.315,[.85,1.1,.5]);
+  const mouthPts=[[-.075,1.405,.365],[-.035,1.385,.385],[0,1.382,.39],[.035,1.385,.385],[.075,1.405,.365]];
+  const mouthCurve=new THREE.CatmullRomCurve3(mouthPts.map(v=>new THREE.Vector3(...v)));
+  add(g,new THREE.TubeGeometry(mouthCurve,18,.009,7,false),ink,0,0,0);
+  add(g,S(.255),bear,0,.78,0,[1.02,.68,.85]);
+  // Tarro de miel clásico, sencillo, sin accesorios fantásticos.
+  const jar=new THREE.Group();jar.position.set(-.43,.92,.10);g.add(jar);
+  add(jar,new THREE.CylinderGeometry(.115,.13,.22,24),pot,0,0,0);
+  add(jar,new THREE.CylinderGeometry(.13,.13,.035,24),potRim,0,.125,0);
+  add(jar,S(.075),honey,0,.15,.008,[1,.38,1]);
+  const label=add(jar,B(.13,.07,.012),potRim,0,-.015,.126);
   jar.userData.isHoneyJar=true;
  }
- // Brazos suaves y articulados; guantes blancos para el ratón y patas redondeadas para el osito.
+ // Articulaciones funcionales: mantienen el ciclo de caminata y los controles del juego.
  for(const side of [-1,1]){
   const arm=new THREE.Group();arm.position.set(side*.29,1.25,0);g.add(arm);
-  add(arm,S(.105),limbMat,side*.025,-.12,0,[.9,1.25,.9]);
-  add(arm,S(kind===0?.105:.09),kind===0?white:bearLight,side*.045,-.29,.025,[1,1,.9]);
-  if(kind===0){for(let f=-1;f<=1;f++)add(arm,S(.035),white,side*.045+f*.045,-.34,.075,[.8,1.2,.8]);}
+  add(arm,S(.105),kind===0?ink:bear,side*.025,-.12,0,[.9,1.25,.9]);
+  if(kind===0){
+   add(arm,S(.105),white,side*.045,-.29,.035,[1.12,.92,.95]);
+   for(let f=-1;f<=1;f++)add(arm,S(.034),white,side*.045+f*.045,-.345,.085,[.82,1.15,.82]);
+   add(arm,S(.045),white,side*.045,-.25,.105,[1.15,.75,.7]);
+  }else{
+   add(arm,S(.095),bearLight,side*.045,-.29,.025,[1,1,.9]);
+  }
   arms.push({obj:arm,low:arm,phase:side<0?0:Math.PI});
   const leg=new THREE.Group();leg.position.set(side*.13,.66,0);g.add(leg);
-  add(leg,S(.095),limbMat,0,-.14,0,[.9,1.25,.9]);
-  add(leg,S(.13),kind===0?shoe:bearLight,0,-.29,.075,[1.25,.72,1.65]);
+  add(leg,S(.095),kind===0?ink:bear,0,-.14,0,[.9,1.25,.9]);
+  add(leg,S(.13),kind===0?shoe:bear,0,-.29,.075,[1.25,.72,1.65]);
   legs.push({obj:leg,low:leg,phase:side<0?Math.PI:0});
  }
- // Capa decorativa mínima para conservar la animación de idle y dar volumen en cámara trasera.
  cape.position.set(0,1.2,-.17);g.add(cape);
- if(kind===0){add(cape,new THREE.SphereGeometry(.22,24,18),black,0,-.18,-.025,[1,.9,.35]);}
- else {add(cape,new THREE.SphereGeometry(.24,24,18),shirt,0,-.17,-.025,[1,.95,.35]);}
- g.userData.characterId=kind===0?'steamboat-mouse':'classic-honey-bear';
- g.userData.visualTier='storybook-toon';
+ g.userData.characterId=kind===0?'mickey-steamboat-willie-1928':'winnie-the-pooh-1926';
+ g.userData.visualTier='classic-public-domain';
  hero.add(g);
  return {g,arms,legs,cape};
 }
@@ -1080,37 +1084,64 @@ for(let i=0;i<18;i++){const c=new THREE.Mesh(coinGeo,gold);c.userData.h=i%3===2?
 const $=id=>document.getElementById(id);function fmt(m){return m>=1000?(m/1000).toFixed(2)+' km':Math.round(m)+' m';}
 const LEVEL_M=300;if(!localStorage.whRun3)localStorage.whRun3=Math.floor(Number(localStorage.whRun||0)/500)*300;let run=Number(localStorage.whRun3),farZ=0;
 const themes=[
- {name:'Mercado de la Ciudadela',sky:['#477eaa','#b8cbd1','#f1d6a7'],fog:0xb7c4c6,ground:0x8c887d,path:0x76716a,a:0x5b594f,b:0x9b8465,hill:0x69747a,fly:0xffd58a,light:2.5,obs:[0,5,4,1],pitch:1.08,speed:2.8},
- {name:'Pantano embrujado',sky:['#08041c','#3a1668','#a0489c'],fog:0x4a2a70,ground:0x35564a,path:0x7a6390,a:0x3d2163,b:0x6b35a0,hill:0x24124a,fly:0x7dff6a,light:1.4,obs:[1,2,3],pitch:.75,speed:3.1},
- {name:'Cumbres heladas',sky:['#3565b8','#a9d8ff','#ffffff'],fog:0xd6ecff,ground:0xeaf6ff,path:0xa9c4de,a:0xffffff,b:0x8fd0e8,hill:0xbcd9f5,fly:0xffffff,light:2.2,obs:[0,4,2],pitch:1.25,speed:3.4},
- {name:'Valle del dragón',sky:['#2a0610','#c2341f','#ffc04d'],fog:0xa04530,ground:0x4a2b2b,path:0xc47a45,a:0x8c1f18,b:0xe8641c,hill:0x3a1018,fly:0xff8a1f,light:1.8,obs:[2,4,3,0],pitch:.6,speed:3.7},
- {name:'Reino de los Elfos',sky:['#123c43','#51b58c','#e2ffd0'],fog:0x8acbb0,ground:0x3c8b65,path:0xc9b982,a:0x176b52,b:0x78d69a,hill:0x286c61,fly:0xb9ffe1,light:2.25,obs:[4,0,4,1],pitch:1.18,speed:3.2},
- {name:'Torre de los Hechiceros Oscuros',sky:['#100b27','#39215e','#a34ac4'],fog:0x4b3470,ground:0x39304d,path:0x76628f,a:0x32234e,b:0x7651a8,hill:0x211735,fly:0xc99aff,light:1.35,obs:[5,1,5,3],pitch:.72,speed:3.5},
- {name:'Aldea de los Duendes',sky:['#31451d','#91ad48','#f0d68a'],fog:0xa5b77a,ground:0x668044,path:0xc4a36a,a:0x456d2b,b:0x9ebc4b,hill:0x536c32,fly:0xffe77d,light:2.0,obs:[6,0,6,1],pitch:1.08,speed:3.4},
- {name:'Reino de los Muñecos de Galletita',sky:['#7c3b50','#e89a83','#ffe1a8'],fog:0xf0b8a2,ground:0xb97858,path:0xf0d3a1,a:0x9b5538,b:0xe5a66b,hill:0x9c5a55,fly:0xfff2c9,light:2.15,obs:[7,3,7,0],pitch:1.3,speed:3.6},
- {name:'Infierno de los Diablos',sky:['#140204','#7a0f12','#ff5a1f'],fog:0x6b1a14,ground:0x2e1416,path:0x8a3b2e,a:0x3a0a0a,b:0xb32414,hill:0x1c0506,fly:0xff5a1f,light:1.7,obs:[2,4,2,0],pitch:.55,speed:3.7},
- {name:'Bosque de las Brujas',sky:['#04110d','#173d2e','#6a8f3a'],fog:0x2f4a36,ground:0x26402c,path:0x6d6650,a:0x14241a,b:0x3d5c24,hill:0x0d1f16,fly:0x8dff3a,light:1.5,obs:[1,2,3],pitch:.68,speed:3.4},
- {name:'Jardines del Reloj de Cobre',sky:['#182c42','#6c9b9b','#e4c68a'],fog:0x8fa8a1,ground:0x5b7770,path:0xc5a16a,a:0x416b68,b:0x9eaa77,hill:0x3b5660,fly:0xffd879,light:1.9,obs:[0,5,4,1],pitch:.92,speed:3.5},
- {name:'Biblioteca Sumergida',sky:['#061d35','#146c83','#8ac8c1'],fog:0x367e88,ground:0x286b6b,path:0x8bb5a7,a:0x174c5b,b:0x5db7a9,hill:0x123b53,fly:0x9affed,light:1.5,obs:[1,6,2,4],pitch:.8,speed:3.6},
- {name:'Islas Flotantes',sky:['#3b4f9c','#8fc7ee','#f7e6bb'],fog:0xa4cbe0,ground:0x6fae83,path:0xd5bd8e,a:0x4b9b70,b:0x9bd7a3,hill:0x5e82a8,fly:0xfff3b0,light:2.3,obs:[2,0,5,3],pitch:1.3,speed:3.7},
- {name:'Carnaval de la Luna',sky:['#160e35','#55306f','#e28db7'],fog:0x79518a,ground:0x4c3764,path:0xb783a0,a:0x492a75,b:0xb84d91,hill:0x2d204d,fly:0xffd8f4,light:1.6,obs:[3,7,1,5],pitch:.7,speed:3.8},
- {name:'Dunas de Cristal Ámbar',sky:['#6b351e','#d18a45','#ffe3a1'],fog:0xe2ad70,ground:0xc28a4e,path:0xf0d39b,a:0x9a6236,b:0xe2b36d,hill:0x8e552e,fly:0xfff0b5,light:2.35,obs:[4,2,7,0],pitch:1.05,speed:3.9},
- {name:'Ciudad de los Engranajes',sky:['#18202b','#526777','#d4b27b'],fog:0x71818b,ground:0x58636b,path:0x9e927d,a:0x394d5c,b:0x879c9e,hill:0x34414d,fly:0xffd16b,light:1.65,obs:[5,0,5,6],pitch:.88,speed:4.0},
- {name:'Reino Coralino',sky:['#06334a','#168b9b','#b1e5d6'],fog:0x4e9da0,ground:0x398b82,path:0xb6c5a2,a:0x167a77,b:0x73cbb4,hill:0x17606d,fly:0xa8fff2,light:1.85,obs:[6,2,4,1],pitch:1.2,speed:4.1},
- {name:'Archipiélago del Vendaval',sky:['#18345a','#5388bd','#d5d8d0'],fog:0x789cb4,ground:0x577b69,path:0xc6a77a,a:0x315b57,b:0x86a77b,hill:0x365978,fly:0xf5e3a4,light:2.1,obs:[7,5,2,0],pitch:.95,speed:4.2},
- {name:'Laberinto de los Espejos',sky:['#181b38','#555c8b','#c3bce0'],fog:0x777b9e,ground:0x555b78,path:0xb8b4ce,a:0x393e66,b:0x9995bd,hill:0x343657,fly:0xdedcff,light:1.7,obs:[1,5,7,3],pitch:.78,speed:4.3},
- {name:'Ciudadela de la Lluvia Estelar',sky:['#090d2c','#263d79','#9877bd'],fog:0x3e4c83,ground:0x343d6d,path:0x8b7fae,a:0x202b5a,b:0x686fb0,hill:0x20254f,fly:0xb9caff,light:1.55,obs:[5,6,3,7],pitch:1.4,speed:4.4},
- {name:'El Umbral del Vacío',sky:['#03040d','#10152c','#39245f'],fog:0x17162f,ground:0x171a2b,path:0x48415f,a:0x1b2341,b:0x55447c,hill:0x090d20,fly:0xc49aff,light:1.25,obs:[5,7,6,3],pitch:.55,speed:3.2}];
+ {name:'Buenos Aires · rumbo al sur',sky:['#477eaa','#b8cbd1','#f1d6a7'],fog:0xb7c4c6,ground:0x8c887d,path:0x76716a,a:0x5b594f,b:0x9b8465,hill:0x69747a,fly:0xffd58a,light:2.5,obs:[0,5,4,1],pitch:1.08,speed:2.8},
+ {name:'La Pampa · ruta abierta',sky:['#08041c','#3a1668','#a0489c'],fog:0x4a2a70,ground:0x35564a,path:0x7a6390,a:0x3d2163,b:0x6b35a0,hill:0x24124a,fly:0x7dff6a,light:1.4,obs:[1,2,3],pitch:.75,speed:3.1},
+ {name:'Neuquén · valle del Limay',sky:['#3565b8','#a9d8ff','#ffffff'],fog:0xd6ecff,ground:0xeaf6ff,path:0xa9c4de,a:0xffffff,b:0x8fd0e8,hill:0xbcd9f5,fly:0xffffff,light:2.2,obs:[0,4,2],pitch:1.25,speed:3.4},
+ {name:'San Martín de los Andes',sky:['#2a0610','#c2341f','#ffc04d'],fog:0xa04530,ground:0x4a2b2b,path:0xc47a45,a:0x8c1f18,b:0xe8641c,hill:0x3a1018,fly:0xff8a1f,light:1.8,obs:[2,4,3,0],pitch:.6,speed:3.7},
+ {name:'Ruta de los Siete Lagos',sky:['#123c43','#51b58c','#e2ffd0'],fog:0x8acbb0,ground:0x3c8b65,path:0xc9b982,a:0x176b52,b:0x78d69a,hill:0x286c61,fly:0xb9ffe1,light:2.25,obs:[4,0,4,1],pitch:1.18,speed:3.2},
+ {name:'Villa La Angostura',sky:['#100b27','#39215e','#a34ac4'],fog:0x4b3470,ground:0x39304d,path:0x76628f,a:0x32234e,b:0x7651a8,hill:0x211735,fly:0xc99aff,light:1.35,obs:[5,1,5,3],pitch:.72,speed:3.5},
+ {name:'Camino a Bariloche',sky:['#31451d','#91ad48','#f0d68a'],fog:0xa5b77a,ground:0x668044,path:0xc4a36a,a:0x456d2b,b:0x9ebc4b,hill:0x536c32,fly:0xffe77d,light:2.0,obs:[6,0,6,1],pitch:1.08,speed:3.4},
+ {name:'Bariloche · Nahuel Huapi',sky:['#7c3b50','#e89a83','#ffe1a8'],fog:0xf0b8a2,ground:0xb97858,path:0xf0d3a1,a:0x9b5538,b:0xe5a66b,hill:0x9c5a55,fly:0xfff2c9,light:2.15,obs:[7,3,7,0],pitch:1.3,speed:3.6},
+ {name:'Cerro Catedral',sky:['#140204','#7a0f12','#ff5a1f'],fog:0x6b1a14,ground:0x2e1416,path:0x8a3b2e,a:0x3a0a0a,b:0xb32414,hill:0x1c0506,fly:0xff5a1f,light:1.7,obs:[2,4,2,0],pitch:.55,speed:3.7},
+ {name:'El Bolsón',sky:['#04110d','#173d2e','#6a8f3a'],fog:0x2f4a36,ground:0x26402c,path:0x6d6650,a:0x14241a,b:0x3d5c24,hill:0x0d1f16,fly:0x8dff3a,light:1.5,obs:[1,2,3],pitch:.68,speed:3.4},
+ {name:'Esquel',sky:['#182c42','#6c9b9b','#e4c68a'],fog:0x8fa8a1,ground:0x5b7770,path:0xc5a16a,a:0x416b68,b:0x9eaa77,hill:0x3b5660,fly:0xffd879,light:1.9,obs:[0,5,4,1],pitch:.92,speed:3.5},
+ {name:'Parque Nacional Los Alerces',sky:['#061d35','#146c83','#8ac8c1'],fog:0x367e88,ground:0x286b6b,path:0x8bb5a7,a:0x174c5b,b:0x5db7a9,hill:0x123b53,fly:0x9affed,light:1.5,obs:[1,6,2,4],pitch:.8,speed:3.6},
+ {name:'El Calafate',sky:['#3b4f9c','#8fc7ee','#f7e6bb'],fog:0xa4cbe0,ground:0x6fae83,path:0xd5bd8e,a:0x4b9b70,b:0x9bd7a3,hill:0x5e82a8,fly:0xfff3b0,light:2.3,obs:[2,0,5,3],pitch:1.3,speed:3.7},
+ {name:'Glaciar Perito Moreno',sky:['#160e35','#55306f','#e28db7'],fog:0x79518a,ground:0x4c3764,path:0xb783a0,a:0x492a75,b:0xb84d91,hill:0x2d204d,fly:0xffd8f4,light:1.6,obs:[3,7,1,5],pitch:.7,speed:3.8},
+ {name:'El Chaltén',sky:['#6b351e','#d18a45','#ffe3a1'],fog:0xe2ad70,ground:0xc28a4e,path:0xf0d39b,a:0x9a6236,b:0xe2b36d,hill:0x8e552e,fly:0xfff0b5,light:2.35,obs:[4,2,7,0],pitch:1.05,speed:3.9},
+ {name:'Monte Fitz Roy',sky:['#18202b','#526777','#d4b27b'],fog:0x71818b,ground:0x58636b,path:0x9e927d,a:0x394d5c,b:0x879c9e,hill:0x34414d,fly:0xffd16b,light:1.65,obs:[5,0,5,6],pitch:.88,speed:4.0},
+ {name:'Estepa patagónica',sky:['#06334a','#168b9b','#b1e5d6'],fog:0x4e9da0,ground:0x398b82,path:0xb6c5a2,a:0x167a77,b:0x73cbb4,hill:0x17606d,fly:0xa8fff2,light:1.85,obs:[6,2,4,1],pitch:1.2,speed:4.1},
+ {name:'Parque Nacional Los Glaciares',sky:['#18345a','#5388bd','#d5d8d0'],fog:0x789cb4,ground:0x577b69,path:0xc6a77a,a:0x315b57,b:0x86a77b,hill:0x365978,fly:0xf5e3a4,light:2.1,obs:[7,5,2,0],pitch:.95,speed:4.2},
+ {name:'Tierra del Fuego',sky:['#181b38','#555c8b','#c3bce0'],fog:0x777b9e,ground:0x555b78,path:0xb8b4ce,a:0x393e66,b:0x9995bd,hill:0x343657,fly:0xdedcff,light:1.7,obs:[1,5,7,3],pitch:.78,speed:4.3},
+ {name:'Canal Beagle · Ushuaia',sky:['#090d2c','#263d79','#9877bd'],fog:0x3e4c83,ground:0x343d6d,path:0x8b7fae,a:0x202b5a,b:0x686fb0,hill:0x20254f,fly:0xb9caff,light:1.55,obs:[5,6,3,7],pitch:1.4,speed:4.4},
+ {name:'Ushuaia · Fin del Mundo',sky:['#03040d','#10152c','#39245f'],fog:0x17162f,ground:0x171a2b,path:0x48415f,a:0x1b2341,b:0x55447c,hill:0x090d20,fly:0xc49aff,light:1.25,obs:[5,7,6,3],pitch:.55,speed:3.2}];
+
+// Paletas progresivas del viaje por la Patagonia: ciudad, estepa, bosques andinos, lagos y glaciares.
+const patagoniaPalettes=[
+ ['#6f9fbd','#c8dce0','#f4dfb2',0xc5d8df,0x7b8b79,0x8b806c,0x526d63,0x9aa88b,0x718d9a,0xffe5a2,2.2],
+ ['#7ea9c5','#d7e1d8','#f1d7a0',0xcbd8d0,0x9b936f,0x9a8669,0x9c966e,0xc0ad7a,0x8c9d9a,0xffe4a0,2.1],
+ ['#75a9c8','#d5e5e4','#f4e8c9',0xc9dfe2,0x668b79,0x8f9d83,0x426c68,0x8eaa8a,0x759eae,0xffefc0,2.2],
+ ['#6ca8cb','#c4e0e6','#f6e7c6',0xc1dbe3,0x527e67,0x8f9d75,0x315d58,0x8ab28c,0x658fa4,0xfff0c7,2.25],
+ ['#70b2d2','#d2e9e9','#f7edcf',0xc9e2e5,0x477c68,0x9cb58b,0x356b62,0x9ac5a0,0x6c9fb2,0xfff2d0,2.3],
+ ['#75b5d0','#d7e9e4','#f4e6c4',0xc9e0df,0x47755e,0x91aa7b,0x315849,0x88ad82,0x6a91a0,0xffedc0,2.25],
+ ['#75aeca','#cfe2e3','#f3e2bd',0xc4dce0,0x4b765e,0x8eaa80,0x355b50,0x8eb58a,0x6b91a4,0xffedc1,2.3],
+ ['#6ba9ce','#c8e2e9','#fff0d0',0xc5e0e7,0x3d765f,0x8cae83,0x2f6254,0x8bbd91,0x648da6,0xfff4d4,2.35],
+ ['#80b8d5','#d9e9ed','#f7e7c6',0xd0e2e7,0x577b69,0x9aab8b,0x42665c,0xa1b994,0x7799ae,0xfff0cb,2.2],
+ ['#6aa7c4','#c9dfdf','#f0dcb8',0xc2d8d9,0x47745a,0x8ca77b,0x315743,0x86a979,0x5f8796,0xffe6b4,2.2],
+ ['#6b9fc0','#c7dbe0','#f1dfc2',0xc1d5dd,0x607b6a,0x9aa58a,0x425d55,0x9bb18d,0x64859a,0xffe9c4,2.1],
+ ['#6ba7c9','#cce3e9','#f5e9d1',0xc6dfe5,0x3f765f,0x85a77e,0x2c5b50,0x8ab88d,0x628da5,0xfff0d0,2.3],
+ ['#75a9c6','#d0e0e2','#f5e4c6',0xc7dce1,0x657f6c,0x9a9b7a,0x49665a,0x9cae88,0x718fa1,0xffeac0,2.2],
+ ['#75b6d6','#d8edf0','#fff5df',0xd2e8ec,0x668b83,0xa6b6a0,0x4c7775,0xb4c9b0,0x79a9bb,0xfff8e0,2.45],
+ ['#73a9c8','#d5e4e9','#f4e7d1',0xcbdde4,0x54745f,0x91a17f,0x365a4f,0x91aa85,0x68899f,0xffefce,2.25],
+ ['#6ba2c7','#c6dce7','#f7f0df',0xc4d9e5,0x4d6e61,0x849987,0x344f4d,0x819c8a,0x6c8fa8,0xfff5dc,2.3],
+ ['#8aafc1','#d9e1dc','#e9d8b8',0xcbd8d8,0x8b927a,0xb0a17d,0x6e7867,0xb6a782,0x879ca5,0xffe8bd,2.0],
+ ['#72a9c9','#d2e3e8','#f7ead3',0xcbdfe4,0x4d725d,0x8ea17e,0x36584d,0x91a985,0x6d8fa3,0xfff0d5,2.2],
+ ['#6999b9','#c6d8e1','#e8e4d9',0xc2d5df,0x667c78,0x8f9c91,0x455d5b,0x9ca99e,0x69889b,0xf5f0dd,2.0],
+ ['#5e9dbf','#bcd8e4','#f0eadb',0xb9d3e0,0x4f7470,0x829b91,0x365c5c,0x8faea1,0x628ba3,0xf5f0dc,2.15],
+ ['#527f9f','#b5cbd5','#f0e8d8',0xb8cbd5,0x526c70,0x87928e,0x344f59,0x91a19a,0x58788e,0xffedcf,2.1]
+];
+themes.forEach((t,i)=>{const p=patagoniaPalettes[i];[t.sky,t.fog,t.ground,t.path,t.a,t.b,t.hill,t.fly,t.light]=[[p[0],p[1],p[2]],p[3],p[4],p[5],p[6],p[7],p[8],p[9],p[10]];});
+
 let level=Math.min(21,1+Math.floor(run/LEVEL_M)),theme,bannerTimer;
 let diff=1,pace=1,shotColor=0xff2bd6;function shooter(){return level===6||level===10||level===21;}function enemyType(){return Math.min(20,level-1);}function enemyHP(t){return t<10?[1,2,2,2,1,2,2,2,2,2][t]:t===20?3:2+Math.floor((t-10)/4);}function bossBaseScale(){return level===21?3.5:1.3;}
 function applyTheme(){diff=Math.min(5,1+.2*Math.floor((level-1)/5));pace=Math.sqrt(diff);if(!shooter())darkWizardHits=0;for(const q of hostileSpells)removeProjectile(q.m);hostileSpells.length=0;for(const q of spells)removeProjectile(q.m);spells.length=0;for(const q of finalProjectiles)scene.remove(q.m);finalProjectiles.length=0;for(const e of fx){if(e.o.parent)e.o.parent.remove(e.o);e.o.material?.dispose();}fx.length=0;bossIntroTimer=0;bossDying=false;bossDeathTimer=0;theme=themes[Math.min(level-1,20)];
  const previousBackground=scene.background;
  scene.background=canvasTex(64,512,g=>{const q=g.createLinearGradient(0,0,0,512);theme.sky.forEach((c,i)=>q.addColorStop(i*.4,c));q.addColorStop(1,theme.sky[2]);g.fillStyle=q;g.fillRect(0,0,64,512);g.fillStyle='rgba(6,8,24,.22)';g.fillRect(0,0,64,512);});
  if(previousBackground?.isTexture)previousBackground.dispose();
- scene.fog.color.set(theme.fog);scene.fog.near=level===1?28:17;scene.fog.far=level===1?118:72;grass.color.set(theme.ground);pathMat.color.set(theme.path);ground.material=level===1?marketSideMat:grass;path.material=level===1?marketCobble:pathMat;setMarketEnvironment(level===1);leafA.color.set(theme.a);leafB.color.set(theme.b);leafC.color.set(theme.b).lerp(new THREE.Color(theme.a),.45);leafLight.color.set(theme.b).lerp(new THREE.Color(0xffffff),.35);
+ scene.fog.color.set(theme.fog);scene.fog.near=level===1?28:17;scene.fog.far=level===1?118:72;grass.color.set(theme.ground);pathMat.color.set(theme.path);ground.material=grass;path.material=pathMat;setMarketEnvironment(false);leafA.color.set(theme.a);leafB.color.set(theme.b);leafC.color.set(theme.b).lerp(new THREE.Color(theme.a),.45);leafLight.color.set(theme.b).lerp(new THREE.Color(0xffffff),.35);
  props.forEach((g,i)=>{g.visible=!(level===1&&i===0);g.children.forEach((c,k)=>c.visible=k===Math.min(level-1,20));});path.scale.x=level===21?2.2:level===1?2.0:1;edgeMeshes.forEach((e,i)=>{e.position.x=(i?1:-1)*(level===21?6.68:level===1?6.35:3.07);e.visible=level!==1;});portal.visible=false;tuftMat.color.set(theme.b);hillMat.color.set(theme.hill);flyMat.color.set(theme.fly);hemi.intensity=level===1?1.32:theme.light*.78;sun.intensity=level===1?3.05:2.55;moteMat.color.setHex(theme.fly);moteMat.opacity=level===1?.18:.52+.16*Math.sin(level*.8);
  logs.forEach((g,i)=>{const t=theme.obs[i%theme.obs.length];g.userData.w=[1.3,.7,.95,.6,.95,1.1,1.2,1.0][t];g.children.filter(c=>c.isGroup).forEach((c,k)=>c.visible=k===(t%5));});
- const t=enemyType();build(t);if(level===1)tuneMarketPBR();shotColor=t===9?0x6dff2e:t===20?0xa77cff:0xff2bd6;hostileMat.color.setHex(shotColor);foes.forEach(f=>{f.children.forEach((c,k)=>c.visible=k===t);f.userData.hp=enemyHP(t);f.userData.shotAt=0;f.visible=true;f.userData.dead=false;});potion.visible=false;bossOn=bossDead=boss.visible=false;boss.rotation.set(0,0,0);boss.scale.setScalar(bossBaseScale());boss.children.forEach((c,k)=>c.visible=k===t);finalMinions.forEach(o=>o.m.visible=false);finalAttackAt=0;portal.visible=false;hearts();
+ const t=enemyType();build(t);shotColor=t===9?0x6dff2e:t===20?0xa77cff:0xff2bd6;hostileMat.color.setHex(shotColor);foes.forEach(f=>{f.children.forEach((c,k)=>c.visible=k===t);f.userData.hp=enemyHP(t);f.userData.shotAt=0;f.visible=true;f.userData.dead=false;});potion.visible=false;bossOn=bossDead=boss.visible=false;boss.rotation.set(0,0,0);boss.scale.setScalar(bossBaseScale());boss.children.forEach((c,k)=>c.visible=k===t);finalMinions.forEach(o=>o.m.visible=false);finalAttackAt=0;portal.visible=false;hearts();
  banner('Nivel '+level+' · '+theme.name);}
 function banner(text){const el=$('banner');el.textContent=text;el.hidden=false;clearTimeout(bannerTimer);bannerTimer=setTimeout(()=>el.hidden=true,3500);}
 function progress(m){run+=m;totalMeters+=m;sessionMeters+=m;localStorage.whMeters=totalMeters;if(!bossDead)run=Math.min(run,level===21?20*LEVEL_M:level*LEVEL_M-1);localStorage.whRun3=run;const l=Math.min(21,1+Math.floor(run/LEVEL_M));if(l!==level){level=l;applyTheme();levelCard(l-1);[523,659,784,1047].forEach((f,i)=>tone(f,f,.35,.2,'square',i*.13));}refresh();}
@@ -1156,7 +1187,7 @@ function hitBoss(damage=1){if(bossDying||bossIntroTimer>0)return;bossHp-=damage;
 function completeGame(){if($('finalCard').hidden===false)return;paused=true;finalMinions.forEach(o=>o.m.visible=false);for(const q of finalProjectiles)scene.remove(q.m);finalProjectiles.length=0;for(const q of hostileSpells)removeProjectile(q.m);hostileSpells.length=0;const elapsed=Date.now()-(campaignStartedAt||Date.now()),earned=Math.max(0,coinCount-campaignCoinsStart),record={date:new Date().toISOString(),elapsedMs:elapsed,coinsEarned:earned,totalCoins:coinCount};let records=[];try{records=JSON.parse(localStorage.whFinalRecords||'[]');if(!Array.isArray(records))records=[];}catch{}records.push(record);localStorage.whFinalRecords=JSON.stringify(records.slice(-20));$('finalTime').textContent=timeLabel(elapsed);$('finalCoins').textContent=earned;$('finalAllCoins').textContent=coinCount;$('finalRecord').textContent='Registro guardado · '+new Date().toLocaleDateString('es-AR');$('finalCard').hidden=false;banner('¡FIN DE LA AVENTURA!');tone(523,1047,.7,.22,'triangle');tone(659,1318,.8,.2,'triangle',.16);tone(784,1568,1,.18,'triangle',.32);haptic([80,50,120]);}
 function finishBossDeath(){bossDying=false;bossOn=false;bossDead=true;boss.visible=false;boss.scale.setScalar(bossBaseScale());boss.rotation.set(0,0,0);portal.visible=false;finalMinions.forEach(o=>o.m.visible=false);if(level===21){completeGame();return;}dropPowerPotion(hero.position.clone().add(new THREE.Vector3(0,0,-3.2)));xp+=100;localStorage.whXp=xp;progress(1);}
 function fight(now,dt){
- if(!bossOn){if(bossDead||run<(level===21?20*LEVEL_M:level*LEVEL_M-1))return;bossOn=true;arenaZ=hero.position.z;portal.position.set(0,0,arenaZ-11);portal.visible=true;portal.scale.setScalar(.35);bossT=Math.PI/2;bossHp=level===21?Math.round(72*diff):Math.round((3+Math.min(level-1,3))*diff);boss.visible=false;if(level===21){boss.position.set(0,.8,arenaZ-9);finalMinions.forEach((o,i)=>{o.m.visible=true;o.m.position.set((i-1)*3.1,4.3+(i%2)*1.3,arenaZ-8-i*.9);o.shotAt=performance.now()+1300+i*550;});}bossIntroTimer=2.8;bossIntroElapsed=0;bossDying=false;banner('Una presencia oscura se aproxima…');[110,146,196,262].forEach((f,i)=>tone(f,f*1.015,.65,.17,'sine',i*.24));flash(portal.position.clone().setY(1.5),0x9ffcff,3,.6,5);}
+ if(!bossOn){if(bossDead||run<(level===21?20*LEVEL_M:level*LEVEL_M-1))return;bossOn=true;arenaZ=hero.position.z;portal.position.set(0,0,arenaZ-11);portal.visible=true;portal.scale.setScalar(.35);bossT=Math.PI/2;bossHp=level===21?Math.round(72*diff):Math.round((3+Math.min(level-1,3))*diff);boss.visible=false;if(level===21){boss.position.set(0,.8,arenaZ-9);finalMinions.forEach((o,i)=>{o.m.visible=true;o.m.position.set((i-1)*3.1,4.3+(i%2)*1.3,arenaZ-8-i*.9);o.shotAt=performance.now()+1300+i*550;});}bossIntroTimer=2.8;bossIntroElapsed=0;bossDying=false;banner('¡Los perseguidores están cerca!');[110,146,196,262].forEach((f,i)=>tone(f,f*1.015,.65,.17,'sine',i*.24));flash(portal.position.clone().setY(1.5),0x9ffcff,3,.6,5);}
  if(bossDying){bossDeathTimer+=dt;const t=Math.min(1,bossDeathTimer/1.45),ease=t*t*(3-2*t);boss.scale.setScalar(Math.max(.015,bossBaseScale()*(1-ease)));boss.rotation.y+=dt*(5+t*8);boss.position.y+=dt*(.55+t*.6);portal.scale.setScalar(1+.12*Math.sin(now*.025));portalMat.opacity=.65*(1-t);if(Math.random()<.22)flash(boss.position.clone().add(new THREE.Vector3((Math.random()-.5)*1.6,Math.random()*2,(Math.random()-.5)*1.4)),spellColor(),1.2,.35,4);if(bossDeathTimer>=1.45){for(let k=0;k<14;k++)burst(bossDeathPosition.clone().add(new THREE.Vector3((Math.random()-.5)*2,Math.random()*2,(Math.random()-.5)*2)));flash(bossDeathPosition.clone().setY(1.4),0xffe7a6,5,.8,12);tone(784,1568,.65,.2,'triangle');finishBossDeath();}return;}
  if(bossIntroTimer>0){bossIntroTimer=Math.max(0,bossIntroTimer-dt);bossIntroElapsed+=dt;const t=1-bossIntroTimer/2.8,pulse=.35+.65*Math.pow(Math.sin(t*Math.PI*2.2),2);portal.scale.setScalar(.45+t*.55+.06*Math.sin(now*.012));portal.rotation.y+=dt*(.45+t*1.4);portalMat.opacity=.12+.58*pulse;for(const [i,r] of (portal.userData.runes||[]).entries()){r.rotation.z+=dt*(i? -1.8:1.2);r.material.opacity=.25+.7*pulse;}for(const [i,n] of (portal.userData.energyNodes||[]).entries()){n.rotation.x+=dt*(1.4+i*.08);n.rotation.y+=dt*(1.8-i*.06);n.material.opacity=.45+.5*pulse;n.scale.setScalar(.72+.35*pulse+Math.sin(now*.006+i)*.08);}if(Math.random()<.16)flash(portal.position.clone().add(new THREE.Vector3((Math.random()-.5)*4,Math.random()*3,0)),iColor(t),1.3,.4,4);if(bossIntroTimer<=0){boss.visible=true;boss.scale.setScalar(.05);banner('¡'+bossNames[Math.min(level-1,20)]+'! · '+bossHp+' golpes');[196,156,131].forEach((f,i)=>tone(f,f*.9,.5,.22,'sawtooth',i*.17));flash(portal.position.clone().setY(1.7),0xffffff,5,.7,12);}return;}
  bossT+=dt*1.2*pace;
@@ -1204,7 +1235,7 @@ for(const k of [0,1])$('hero'+k).onclick=()=>{pickHero(k,true);markHero();draw()
 $('swapHero').onclick=()=>{pickHero(Number(localStorage.whHero||0)?0:1);markHero();draw();};markHero();
 $('finalReplay').onclick=()=>{localStorage.whRun3=0;localStorage.whLives=5;localStorage.whPotion=0;localStorage.whCampaignStartedAt=Date.now();localStorage.whCampaignCoinsStart=coinCount;location.reload();};
 updateSpellAppearance();applyTheme();refresh();
-function animate(now){requestAnimationFrame(animate);let dt=Math.min((now-prev)/1000,.05);prev=now;if(bossDying)dt*=.72;else if(bossIntroTimer>0)dt*=.9; if(paused){if(!$('start').hidden){heroes.forEach((h,i)=>{h.g.rotation.z=Math.sin(now*.00115+i*1.7)*.012;h.cape.rotation.x=.035+Math.sin(now*.0013+i)*.018;});hero.rotation.y=Math.sin(now*.0009)*.7;camera.position.set(0,1.58,hero.position.z+5.15);camera.fov=camera.aspect<.7?62:51;camera.updateProjectionMatrix();camera.lookAt(0,1.02,hero.position.z);portal.visible=true;portal.position.set(0,.12,hero.position.z-3.4);portal.scale.setScalar(.72+.025*Math.sin(now*.0012));portal.rotation.y=Math.sin(now*.00045)*.1;for(const [i,r] of (portal.userData.runes||[]).entries()){r.material.opacity=.38+.16*Math.sin(now*.001+i);r.rotation.z+=dt*(i?-.18:.13);}for(const [i,n] of (portal.userData.energyNodes||[]).entries()){n.material.opacity=.55+.25*Math.sin(now*.002+i);n.rotation.y+=dt*(.5+i*.025);}}draw();return;}const k=(a,b)=>keys[a]||keys[b]?1:0;let ix=joy.x+k('ArrowRight','KeyD')-k('ArrowLeft','KeyA'),iy=joy.y+k('ArrowDown','KeyS')-k('ArrowUp','KeyW');const len=Math.hypot(ix,iy);if(len>1){ix/=len;iy/=len;}const moving=!bossOn||len>.12;
+function animate(now){requestAnimationFrame(animate);let dt=Math.min((now-prev)/1000,.05);prev=now;if(bossDying)dt*=.72;else if(bossIntroTimer>0)dt*=.9; if(paused){if(!$('start').hidden){heroes.forEach((h,i)=>{h.g.rotation.z=Math.sin(now*.00115+i*1.7)*.012;h.cape.rotation.x=.035+Math.sin(now*.0013+i)*.018;});hero.rotation.y=Math.sin(now*.0009)*.7;camera.position.set(0,1.58,hero.position.z+5.15);camera.fov=camera.aspect<.7?62:51;camera.updateProjectionMatrix();camera.lookAt(0,1.02,hero.position.z);portal.visible=false;portal.position.set(0,.12,hero.position.z-3.4);portal.scale.setScalar(.72+.025*Math.sin(now*.0012));portal.rotation.y=Math.sin(now*.00045)*.1;for(const [i,r] of (portal.userData.runes||[]).entries()){r.material.opacity=.38+.16*Math.sin(now*.001+i);r.rotation.z+=dt*(i?-.18:.13);}for(const [i,n] of (portal.userData.energyNodes||[]).entries()){n.material.opacity=.55+.25*Math.sin(now*.002+i);n.rotation.y+=dt*(.5+i*.025);}}draw();return;}const k=(a,b)=>keys[a]||keys[b]?1:0;let ix=joy.x+k('ArrowRight','KeyD')-k('ArrowLeft','KeyA'),iy=joy.y+k('ArrowDown','KeyS')-k('ArrowUp','KeyW');const len=Math.hypot(ix,iy);if(len>1){ix/=len;iy/=len;}const moving=!bossOn||len>.12;
  if(jumpY>0){vy-=16*dt;jumpY+=vy*dt;if(jumpY<=0){jumpY=0;vy=0;thud(350,.5);}}
 // Trota solo. Joystick abajo: se da vuelta (se le ve la cara) y vuelve.
  const trip=now-lastBump<700,back=iy>.35;
@@ -1245,7 +1276,7 @@ requestAnimationFrame(animate);
  const loadText=$('loadText');if(loadText)loadText.textContent='Cargando protagonista 3D…';
  await loadArchmageModel();
  pickHero(Number(localStorage.whHero)===1?1:0,true);
- requestAnimationFrame(()=>requestAnimationFrame(()=>{const b=$('playButton');b.disabled=false;b.innerHTML='<span>ENTRAR AL PORTAL</span><b>➜</b>';$('loadText').textContent='¡Personajes clásicos listos!';b.onclick=()=>{unlockAudio();startCampaignClock();pickHero(Number(localStorage.whHero)===1?1:0,false);portal.visible=false;$('start').hidden=true;document.body.classList.remove('start-mode');paused=false;safeUntil=performance.now()+2000;banner('Nivel '+level+' · '+theme.name);};}));
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{const b=$('playButton');b.disabled=false;b.innerHTML='<span>COMENZAR LA ESCAPADA</span><b>➜</b>';$('loadText').textContent='Mickey y Pooh están listos para escapar.';b.onclick=()=>{unlockAudio();startCampaignClock();pickHero(Number(localStorage.whHero)===1?1:0,false);portal.visible=false;$('start').hidden=true;document.body.classList.remove('start-mode');paused=false;safeUntil=performance.now()+2000;banner('Nivel '+level+' · '+theme.name);};}));
 })();
 new ResizeObserver(()=>{camera.aspect=root.clientWidth/root.clientHeight;camera.updateProjectionMatrix();renderer.setSize(root.clientWidth,root.clientHeight);composer?.setSize(root.clientWidth,root.clientHeight);}).observe(root);
 
