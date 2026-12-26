@@ -10,3 +10,13 @@ canvas[data-who]{display:block;width:100%;height:100%;aspect-ratio:auto}
 .panel{border-color:#b98b55;border-width:3px}
 button:hover{filter:brightness(1.12)}button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @media(max-width:850px){.stage-wrap{min-height:480px}#game{height:100%;position:absolute;inset:0;object-fit:cover}.stage-hint{display:none}.duo canvas{width:64px;height:80px}.title-card h1{font-size:26px}}
+
+.pad{position:absolute;left:14px;bottom:48px;width:112px;height:112px;border-radius:50%;background:#20382d99;border:3px solid #f5e4b7;touch-action:none;user-select:none;display:grid;place-items:center}
+.pad::before{content:'▲\A\A▼';white-space:pre;position:absolute;color:#fff1d1;text-align:center;line-height:31px;font-size:13px}
+.pad i{width:46px;height:46px;border-radius:50%;background:#e8c16e;border:3px solid #fff0c7;z-index:1}
+.title-card .pick{background:#efe0bb;color:#2e4938;margin:4px;padding:6px 10px;border:3px solid transparent}
+.title-card .pick.sel{border-color:#496d4b;background:#cfe0b4}.pick b{display:block}
+.title-card #restart{background:none;color:#6c7864;text-decoration:underline;display:block;margin:auto;padding:4px}
+.route-panel ol{max-height:190px;overflow:auto;margin:0;padding-left:22px;font-size:11px;line-height:1.8;position:relative}
+.route-panel li.done{color:#6b9665;text-decoration:line-through}.route-panel li.now{font-weight:800;background:#f3e2b4}
+@media(max-width:850px){.pad{width:96px;height:96px;left:8px}.title-card h1{font-size:21px}.title-card p{display:none}}
