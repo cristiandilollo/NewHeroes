@@ -976,6 +976,11 @@ function levelCard(done){paused=true;release();for(const k in keys)keys[k]=false
 const sparks=[],sparkGeo=new THREE.OctahedronGeometry(.07),sparkMat=new THREE.MeshBasicMaterial({color:0xfff09a});
 function burst(p){for(let i=0;i<10;i++){const m=new THREE.Mesh(sparkGeo,sparkMat);m.position.copy(p);scene.add(m);sparks.push({m,life:.5,v:new THREE.Vector3((Math.random()-.5)*3,Math.random()*3,(Math.random()-.5)*3)});}}
 
+// Contenedor raíz del protagonista: permite mover el personaje activo y previsualizar ambos modelos.
+const hero=new THREE.Group();
+hero.name="player-root";
+scene.add(hero);
+
 // Elenco clásico: diseños originales inspirados exclusivamente en las versiones literarias/de cine mudo en dominio público.
 const heroParts=[],locks=[];
 function makeHero(kind){
