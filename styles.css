@@ -134,3 +134,37 @@ body.start-mode .scene-wrap::after{background:linear-gradient(180deg,#17343b45 0
 #start #playButton{background:linear-gradient(100deg,#f0bd68,#ffe6a8 48%,#e8b45d);border:2px solid #fff1ce;color:#4b3a2d;border-radius:14px;box-shadow:0 6px 0 #8c6548}
 .start-footer{color:#fff0c9;text-shadow:0 2px 5px #24434a}
 @media(max-width:520px){.scene-wrap{border-width:3px;border-radius:14px}}
+
+
+/* v1.24 — Aventura patagónica ilustrada: bosque de cuento, cálido y exuberante. */
+:root{color-scheme:light;--forest-ink:#203d35;--forest-cream:#fff2d0;--forest-moss:#477b55;--forest-gold:#e5ad50}
+body{background:linear-gradient(180deg,#183f43,#274f42 55%,#1b3934);color:var(--forest-ink)}
+.app{max-width:1100px}
+.app header{background:linear-gradient(135deg,#fff3d5,#e7d2a6);border:3px solid #fff5d9;border-radius:18px;padding:12px 16px;box-shadow:0 5px 0 #946d46,0 10px 24px #071d1c66}
+.app header h1{font-family:Georgia,serif;font-weight:900;color:#25483b;letter-spacing:-.4px}
+.app header .eyebrow{color:#6c7f59;font-weight:900}
+.level{background:#315c48;border:2px solid #e6c58a;border-radius:12px;color:#fff1d0}
+.scene-wrap{border:5px solid #ffe9b8;border-radius:24px;background:#8fc5d2;box-shadow:0 7px 0 #765538,0 18px 42px #071b1a88}
+.scene-wrap::after{background:linear-gradient(180deg,#fff5d522,transparent 38%,transparent 75%,#193b2e44)}
+.hud>div,.status{background:#fff1dced;color:#28483c;border:2px solid #d7b979;border-radius:10px;box-shadow:0 2px 0 #765538}
+.hud small{color:#7a6849}.hud strong{color:#234c3c}
+.controls,.stats{background:linear-gradient(145deg,#fff2d2,#e8d2a5);border:2px solid #f9e8be;border-radius:18px;color:#28483c;box-shadow:0 6px 0 #79583c}
+.hint,.stats span{color:#6d684e}
+.jump,.jump.spell{background:linear-gradient(145deg,#467e59,#24533e);border:2px solid #f4d79b;color:#fff2d0;border-radius:18px;box-shadow:0 5px 0 #163b2e}
+.jump.spell{background:linear-gradient(145deg,#6d9fb1,#326b78);color:#fff}
+.stick{background:radial-gradient(circle at 35% 30%,#f2e3b9,#6d9477);border:2px solid #f4d79b}
+.stick-area{background:#244d3cbb;border:2px solid #e8c989}
+.card{background:radial-gradient(ellipse at 50% 25%,#f9e8bd,#e1c68d 72%);color:#28483c;border:5px solid #fff1cf;border-radius:24px;box-shadow:0 12px 45px #102e2888}
+.card h2{color:#315b43}
+.card button{background:linear-gradient(145deg,#477d55,#28523e);color:#fff1d0;border:2px solid #f1d59a;border-radius:14px}
+#start.start-screen{background:linear-gradient(180deg,#102e2bd9 0%,#163d33a8 40%,#102b26e8 100%)}
+.start-copy h2{font-family:Georgia,serif;letter-spacing:-1px;text-shadow:0 4px 20px #0b211dcc}
+.start-copy h2 em{color:#f5d58e}
+.start-kicker{color:#c7e9c0}
+#start .picks .pick{background:linear-gradient(145deg,#fff4d9f2,#e8d1a4f2);border:2px solid #fff0ca;border-radius:17px;color:#31513e;box-shadow:0 10px 24px #071d1b77}
+#start .picks .pick strong{color:#31513e}
+#start .picks .pick small{color:#806544}
+#start .picks .pick.on{background:linear-gradient(145deg,#fff4d0,#f4d28c);border-color:#fff9e8;box-shadow:0 0 0 2px #e8bc67,0 10px 26px #071d1b88}
+#start #playButton{background:linear-gradient(100deg,#d99b43,#ffe2a0 48%,#dba04c);border:2px solid #fff0c9;color:#4b321b;border-radius:16px}
+.start-footer{color:#e4e8c9}
+@media(max-width:700px){.scene-wrap{border:0;border-radius:0}.app header{display:none}}

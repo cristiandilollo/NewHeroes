@@ -201,9 +201,16 @@ Si la app ya estaba agregada a la pantalla de inicio, cerrala completamente y vo
 - Recorrido reorientado como una escapada desde Pompeya hacia la libertad.
 
 
-## v1.23 — Aventura Patagónica
+## v1.24 — Aventura Patagónica
 - La campaña deja atrás el recorrido urbano anterior y se convierte en un viaje por el sur argentino, desde Buenos Aires hasta Ushuaia.
 - Los 21 tramos recorren La Pampa, Neuquén, San Martín de los Andes, la Ruta de los Siete Lagos, Villa La Angostura, Bariloche, El Bolsón, Esquel, Los Alerces, El Calafate, el glaciar Perito Moreno, El Chaltén, Fitz Roy, Los Glaciares, Tierra del Fuego y el canal Beagle.
 - Se reemplazan las paletas urbanas/medievales por tonos de lagos, bosques andinos, estepa, montañas y hielo.
 - Los encuentros de jefe pasan a representar guardianes y desafíos inspirados en la geografía patagónica.
 - Se conserva el sistema de juego y progresión de 21 niveles.
+
+
+## v1.24 — Bosque ilustrado y arranque robusto
+- Panorama patagónico ilustrado por capas con cordillera, nubes y bosque.
+- Abetos con ramas escalonadas, raíces, corteza y follaje de mayor detalle.
+- Actualización de caché a v35 para invalidar recursos antiguos de GitHub Pages.
+- Mensaje de error y botón de reintento si falla la preparación del motor.

@@ -29,7 +29,7 @@ const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bd9eb);scene.f
 const camera=new THREE.PerspectiveCamera(48,root.clientWidth/root.clientHeight,.1,120);
 camera.position.set(0,4.2,8.8);
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});
-renderer.setPixelRatio(Math.min(devicePixelRatio,window.innerWidth<700?1.5:1.85));renderer.setSize(root.clientWidth,root.clientHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,window.innerWidth<700?1.25:1.6));renderer.setSize(root.clientWidth,root.clientHeight);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=true;
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.98;root.appendChild(renderer.domElement);
 
@@ -110,13 +110,37 @@ pathMat.map=terrainTexture('path');pathMat.map.repeat.set(1,4900);pathMat.bumpMa
 const scenery=[],forestTrees=[],forestRocks=[],forestFlowers=[],distantHills=[];
 function addTree(x,z,s=1){
  const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(s);
- const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.13,.21,1.45,14,3),bark);trunk.position.y=.72;trunk.castShadow=true;g.add(trunk);
- for(let k=0;k<4;k++){const root=new THREE.Mesh(new THREE.CylinderGeometry(.025,.12,.52,8),barkShade);root.position.set(Math.cos(k*Math.PI/2)*.17,.18,Math.sin(k*Math.PI/2)*.17);root.rotation.z=Math.cos(k*Math.PI/2)*.65;root.rotation.x=Math.sin(k*Math.PI/2)*.65;g.add(root);}
- for(let k=0;k<3;k++){const groove=new THREE.Mesh(new THREE.CylinderGeometry(.012,.018,.88,6),barkShade);groove.position.set(Math.cos(k*2.1)*.12,.72,Math.sin(k*2.1)*.12);groove.rotation.z=(k-1)*.08;g.add(groove);}
- const pine=Math.random()<.75;
- for(let j=0;j<(pine?4:5);j++){const crown=new THREE.Mesh(pine?new THREE.ConeGeometry(.9-j*.18,1.3,7):new THREE.IcosahedronGeometry(j<3?.72-j*.08:.45,0),j%2?leafA:leafB);crown.position.set(pine?0:[-.2,0,.2,-.6,.6][j],pine?1.45+j*.53:[1.55,1.9,2.25,1.45,1.6][j],0);crown.castShadow=true;g.add(crown);}
- outline(g,.04);
- for(let k=0;k<0;k++){const cluster=new THREE.Mesh(new THREE.IcosahedronGeometry(.25+Math.random()*.1,1),k%2?leafC:leafLight);cluster.position.set((Math.random()-.5)*1.15,1.55+Math.random()*1.15,(Math.random()-.5)*.75);cluster.scale.set(1.1,.8,.95);cluster.castShadow=true;g.add(cluster);}
+ const trunkMat=bark, barkLine=mat(0x70452e), pineMats=[leafA,leafB,leafC,leafLight];
+ const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.14,.25,2.15,14,4),trunkMat);
+ trunk.position.y=1.05;trunk.castShadow=true;trunk.receiveShadow=true;g.add(trunk);
+ // Raíces visibles y vetas verticales de corteza.
+ for(let k=0;k<5;k++){
+  const a=k*Math.PI*2/5,root=new THREE.Mesh(new THREE.CylinderGeometry(.025,.13,.62,7),barkShade);
+  root.position.set(Math.cos(a)*.2,.23,Math.sin(a)*.2);root.rotation.z=Math.cos(a)*.72;root.rotation.x=Math.sin(a)*.72;root.castShadow=true;g.add(root);
+  const groove=new THREE.Mesh(new THREE.CylinderGeometry(.009,.017,1.48,5),barkLine);
+  groove.position.set(Math.cos(a+.25)*.13,1.03,Math.sin(a+.25)*.13);groove.rotation.z=Math.cos(a+.25)*.055;groove.rotation.x=Math.sin(a+.25)*.055;g.add(groove);
+ }
+ // Copa de abeto patagónico: cinco pisos de ramas, con silueta irregular y puntas suaves.
+ const tiers=5;
+ for(let j=0;j<tiers;j++){
+  const y=1.45+j*.62,rad=1.12-j*.155,height=1.55-j*.12;
+  const cone=new THREE.Mesh(new THREE.ConeGeometry(rad,height,9,2),pineMats[(j+Math.floor(s*4))%pineMats.length]);
+  cone.position.set(0,y,0);cone.rotation.y=j*.37;cone.castShadow=true;cone.receiveShadow=true;g.add(cone);
+  // Ramas inferiores sobresalientes que rompen la simetría geométrica.
+  for(let k=0;k<5;k++){
+   const a=k*Math.PI*2/5+j*.39,branch=new THREE.Mesh(new THREE.ConeGeometry(rad*.31,height*.42,7),pineMats[(j+k+1)%pineMats.length]);
+   branch.position.set(Math.cos(a)*rad*.48,y-.13,Math.sin(a)*rad*.48);
+   branch.rotation.z=Math.cos(a)*-.42;branch.rotation.x=Math.sin(a)*.42;branch.rotation.y=-a;
+   branch.castShadow=true;g.add(branch);
+  }
+  // Pequeños grupos de agujas que aportan volumen y textura a contraluz.
+  for(let k=0;k<3;k++){
+   const a=k*2.094+j*.71,cluster=new THREE.Mesh(new THREE.IcosahedronGeometry(.19-j*.012,1),pineMats[(j+k+2)%pineMats.length]);
+   cluster.position.set(Math.cos(a)*rad*.48,y+.06,Math.sin(a)*rad*.48);cluster.scale.set(1.2,.8,1);cluster.castShadow=true;g.add(cluster);
+  }
+ }
+ const tip=new THREE.Mesh(new THREE.ConeGeometry(.17,.72,7),leafLight);tip.position.y=4.85;tip.castShadow=true;g.add(tip);
+ outline(g,.025);
  scene.add(g);scenery.push(g);forestTrees.push(g);
 }
 for(let i=0;i<48;i++){const z=8-i*2.8;addTree((i%2?1:-1)*(4.2+Math.random()*4),z,.75+Math.random()*.55);}
@@ -978,6 +1002,7 @@ function burst(p){for(let i=0;i<10;i++){const m=new THREE.Mesh(sparkGeo,sparkMat
 
 // Contenedor raíz del protagonista: permite mover el personaje activo y previsualizar ambos modelos.
 const hero=new THREE.Group();
+window.hero=hero; // Alias explícito para compatibilidad con callbacks y builds previos.
 hero.name="player-root";
 scene.add(hero);
 
@@ -1134,9 +1159,52 @@ themes.forEach((t,i)=>{const p=patagoniaPalettes[i];[t.sky,t.fog,t.ground,t.path
 
 let level=Math.min(21,1+Math.floor(run/LEVEL_M)),theme,bannerTimer;
 let diff=1,pace=1,shotColor=0xff2bd6;function shooter(){return level===6||level===10||level===21;}function enemyType(){return Math.min(20,level-1);}function enemyHP(t){return t<10?[1,2,2,2,1,2,2,2,2,2][t]:t===20?3:2+Math.floor((t-10)/4);}function bossBaseScale(){return level===21?3.5:1.3;}
+function drawStorybookPanorama(ctx,theme,level){
+ const w=1024,h=512,sky=theme.sky;
+ const grad=ctx.createLinearGradient(0,0,0,h);grad.addColorStop(0,sky[0]);grad.addColorStop(.58,sky[1]);grad.addColorStop(1,sky[2]);
+ ctx.fillStyle=grad;ctx.fillRect(0,0,w,h);
+ // Luz atmosférica y nubes ilustradas con bordes suaves.
+ const glow=ctx.createRadialGradient(760,130,12,760,130,250);glow.addColorStop(0,'rgba(255,245,204,.58)');glow.addColorStop(1,'rgba(255,245,204,0)');
+ ctx.fillStyle=glow;ctx.fillRect(480,0,544,390);
+ for(let i=0;i<8;i++){
+  const x=80+i*145,y=92+(i%3)*42;
+  ctx.fillStyle='rgba(255,255,255,.22)';
+  for(let k=0;k<5;k++){ctx.beginPath();ctx.ellipse(x+k*20,y+(k%2)*5,35-k*2,9+k%3*2,0,0,Math.PI*2);ctx.fill();}
+ }
+ // Cordones montañosos lejanos, con picos nevados dibujados a mano.
+ const mountain=(base,color,amp,phase,snow)=>{
+  ctx.beginPath();ctx.moveTo(0,base);
+  for(let x=0;x<=w;x+=16){const y=base-Math.abs(Math.sin(x*.009+phase))*amp-Math.abs(Math.sin(x*.021+phase*1.7))*amp*.35;ctx.lineTo(x,y);}
+  ctx.lineTo(w,h);ctx.closePath();ctx.fillStyle=color;ctx.fill();
+  if(snow){
+   ctx.beginPath();
+   for(let x=0;x<=w;x+=16){const y=base-Math.abs(Math.sin(x*.009+phase))*amp-Math.abs(Math.sin(x*.021+phase*1.7))*amp*.35;ctx.lineTo(x,y+5);ctx.lineTo(x+8,y+18);}
+   ctx.strokeStyle='rgba(255,255,255,.52)';ctx.lineWidth=5;ctx.stroke();
+  }
+ };
+ mountain(335,'rgba(74,112,133,.38)',115,.5,true);
+ mountain(375,'rgba(45,88,94,.55)',78,2.1,false);
+ // Bosque en capas: siluetas de araucarias y coihues con variación de escala.
+ const forest=(base,color,step,seed)=>{
+  ctx.fillStyle=color;
+  for(let x=-20;x<w+40;x+=step){
+   const n=Math.sin(x*.13+seed)*.5+.5,ht=55+n*85;
+   ctx.beginPath();ctx.moveTo(x-ht*.32,base);ctx.lineTo(x,base-ht);ctx.lineTo(x+ht*.32,base);ctx.closePath();ctx.fill();
+   ctx.fillRect(x-2,base-ht*.12,4,ht*.12);
+  }
+ };
+ forest(445,'rgba(28,75,66,.58)',18,1);
+ forest(468,'rgba(18,57,52,.72)',13,3);
+ // Pinceladas y grano sutil de ilustración impresa.
+ for(let i=0;i<1500;i++){
+  const x=(i*73)%w,y=(i*137)%h;
+  ctx.fillStyle=i%2?'rgba(255,255,255,.045)':'rgba(15,39,44,.035)';
+  ctx.fillRect(x,y,1+(i%3),1);
+ }
+}
 function applyTheme(){diff=Math.min(5,1+.2*Math.floor((level-1)/5));pace=Math.sqrt(diff);if(!shooter())darkWizardHits=0;for(const q of hostileSpells)removeProjectile(q.m);hostileSpells.length=0;for(const q of spells)removeProjectile(q.m);spells.length=0;for(const q of finalProjectiles)scene.remove(q.m);finalProjectiles.length=0;for(const e of fx){if(e.o.parent)e.o.parent.remove(e.o);e.o.material?.dispose();}fx.length=0;bossIntroTimer=0;bossDying=false;bossDeathTimer=0;theme=themes[Math.min(level-1,20)];
  const previousBackground=scene.background;
- scene.background=canvasTex(64,512,g=>{const q=g.createLinearGradient(0,0,0,512);theme.sky.forEach((c,i)=>q.addColorStop(i*.4,c));q.addColorStop(1,theme.sky[2]);g.fillStyle=q;g.fillRect(0,0,64,512);g.fillStyle='rgba(6,8,24,.22)';g.fillRect(0,0,64,512);});
+ scene.background=canvasTex(1024,512,g=>drawStorybookPanorama(g,theme,level));
  if(previousBackground?.isTexture)previousBackground.dispose();
  scene.fog.color.set(theme.fog);scene.fog.near=level===1?28:17;scene.fog.far=level===1?118:72;grass.color.set(theme.ground);pathMat.color.set(theme.path);ground.material=grass;path.material=pathMat;setMarketEnvironment(false);leafA.color.set(theme.a);leafB.color.set(theme.b);leafC.color.set(theme.b).lerp(new THREE.Color(theme.a),.45);leafLight.color.set(theme.b).lerp(new THREE.Color(0xffffff),.35);
  props.forEach((g,i)=>{g.visible=!(level===1&&i===0);g.children.forEach((c,k)=>c.visible=k===Math.min(level-1,20));});path.scale.x=level===21?2.2:level===1?2.0:1;edgeMeshes.forEach((e,i)=>{e.position.x=(i?1:-1)*(level===21?6.68:level===1?6.35:3.07);e.visible=level!==1;});portal.visible=false;tuftMat.color.set(theme.b);hillMat.color.set(theme.hill);flyMat.color.set(theme.fly);hemi.intensity=level===1?1.32:theme.light*.78;sun.intensity=level===1?3.05:2.55;moteMat.color.setHex(theme.fly);moteMat.opacity=level===1?.18:.52+.16*Math.sin(level*.8);
@@ -1273,10 +1341,21 @@ function animate(now){requestAnimationFrame(animate);let dt=Math.min((now-prev)/
 function draw(){if(composer)composer.render();else renderer.render(scene,camera);}
 requestAnimationFrame(animate);
 (async()=>{
- const loadText=$('loadText');if(loadText)loadText.textContent='Cargando protagonista 3D…';
- await loadArchmageModel();
- pickHero(Number(localStorage.whHero)===1?1:0,true);
- requestAnimationFrame(()=>requestAnimationFrame(()=>{const b=$('playButton');b.disabled=false;b.innerHTML='<span>COMENZAR LA ESCAPADA</span><b>➜</b>';$('loadText').textContent='Mickey y Pooh están listos para escapar.';b.onclick=()=>{unlockAudio();startCampaignClock();pickHero(Number(localStorage.whHero)===1?1:0,false);portal.visible=false;$('start').hidden=true;document.body.classList.remove('start-mode');paused=false;safeUntil=performance.now()+2000;banner('Nivel '+level+' · '+theme.name);};}));
+ const loadText=$('loadText'),button=$('playButton');
+ try{
+  if(loadText)loadText.textContent='Preparando el bosque patagónico…';
+  await loadArchmageModel();
+  pickHero(Number(localStorage.whHero)===1?1:0,true);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+   button.disabled=false;button.innerHTML='<span>COMENZAR LA AVENTURA</span><b>➜</b>';
+   loadText.textContent='El camino está listo. ¡A explorar la Patagonia!';
+   button.onclick=()=>{unlockAudio();startCampaignClock();pickHero(Number(localStorage.whHero)===1?1:0,false);portal.visible=false;$('start').hidden=true;document.body.classList.remove('start-mode');paused=false;safeUntil=performance.now()+2000;banner('Nivel '+level+' · '+theme.name);};
+  }));
+ }catch(error){
+  console.error('Error al preparar WalkHero:',error);
+  loadText.textContent='No se pudo iniciar el motor gráfico. Recargá la página; si persiste, probá Chrome actualizado.';
+  button.disabled=false;button.textContent='REINTENTAR';button.onclick=()=>location.reload();
+ }
 })();
 new ResizeObserver(()=>{camera.aspect=root.clientWidth/root.clientHeight;camera.updateProjectionMatrix();renderer.setSize(root.clientWidth,root.clientHeight);composer?.setSize(root.clientWidth,root.clientHeight);}).observe(root);
 
